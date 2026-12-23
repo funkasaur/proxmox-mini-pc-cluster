@@ -8,7 +8,7 @@ Six HP EliteDesk 800 G3 Mini (35 W "T" CPUs) and one Dell OptiPlex 7060 Micro. A
 |---|---|---|---|---|
 | node1-3 (cluster) | i7-7700T (4C/8T) | 32 GB DDR4 | WD SN730 512 GB NVMe | RTL8126 5GbE M.2 card |
 | node4, node5 (standalone) | i7-7700T | 32 GB DDR4 | WD SN730 512 GB NVMe | RTL8126 5GbE M.2 card |
-| pbs | i5-7500T | 16 GB DDR4 | WD Blue 500 GB SATA SSD | RTL8126 5GbE M.2 card |
+| pbs | i5-7500T | 16 GB DDR4 | WD SN810 512 GB NVMe | RTL8126 5GbE M.2 card |
 | standby | i7-8700T | 32 GB DDR4 | Micron 3400 512 GB NVMe (with heatsink) | 2.5GbE RTL8125 |
 
 Most nodes started with i5-6500T/7500T chips and 8-32 GB; the i7-7700T and 32 GB upgrades came in early November 2026.
@@ -64,8 +64,8 @@ than any single-pair run.
   put in; meanwhile HA restarts the VMs on another node from their replicas (every HA VM replicates every 15 min to both
   other nodes). Same-model drives across nodes keep spares interchangeable; a larger spare can replace any boot disk
   with `zpool replace`.
-- **PBS on a SATA SSD.** A QLC NVMe (Intel 660p) was ruled out for the backup target because of its write cliff
-  (2026-11-11). The off-site copy covers the PBS disk.
+- **PBS on one NVMe too** (WD SN810, checked 2026-12-23; it ran on a SATA SSD before). A QLC NVMe (Intel 660p) was
+  ruled out for the backup target because of its write cliff (2026-11-11). The off-site copy covers the PBS disk.
 - **Disable PCIe power management for NVMe nodes** (see [BIOS](bios-and-remote-console.md#bios-settings)): with ASPM L1
   on, an SN730 logged correctable PCIe receiver errors within minutes idle (2026-11-09).
 - A thermal pad under a single-sided M.2 drive does little: the chips are on the label side.

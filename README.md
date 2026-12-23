@@ -101,12 +101,14 @@ The primary Prometheus + Grafana run on a separate, bigger server outside the cl
 - **No QDevice and no second cluster** (decision 2026-11-06). The three-node cluster has three expected votes and
   needs two for quorum. [Proxmox discourages QDevices for odd node counts](https://pve.proxmox.com/pve-docs/chapter-pvecm.html#_corosync_external_vote_support).
 
-## Software (2026-11-15)
+## Software
+
+Proxmox versions read from the machines on 2026-12-23. The other rows are as of 2026-11-15.
 
 | | |
 |---|---|
-| Proxmox VE | 9.2.24, kernel 7.0.14 (`-28` on the cluster) |
-| Proxmox Backup Server | 4.2 |
+| Proxmox VE | node1-node5: 9.3.1, kernel 7.0.14-32. standby: 9.2.25, kernel 7.0.14-28 |
+| Proxmox Backup Server | 4.2.15, kernel 7.0.14-31 |
 | Boot disks | One NVMe per node, ZFS `rpool`, no mirror (see [hardware](docs/hardware.md#disks)) |
 | HP BIOS | 02.50 on every G3 (latest available); ME firmware 11.8.95.4551 |
 | Monitoring | Prometheus node-exporter (Debian package) + smartctl_exporter, Grafana-managed alerting |

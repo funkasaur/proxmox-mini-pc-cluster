@@ -5,7 +5,7 @@ Proxmox Backup Server, and an off-site copy of the PBS datastore in cloud storag
 
 ## Proxmox Backup Server
 
-- One HP Mini with a SATA SSD (ZFS `rpool`), running since 2026-10-26. On a fresh setup, run
+- One HP Mini with a single NVMe (ZFS `rpool`; a SATA SSD at first), running since 2026-10-26. On a fresh setup, run
   `zfs create rpool/datastore` before adding datastore `main` at `/rpool/datastore`. These are the toolkit defaults.
 - **Client-side encryption** on the PVE storage entry. The key and its paper copy are kept off the cluster. Without the
   key, every backup (and the off-site copy) is unreadable.
@@ -21,16 +21,18 @@ Proxmox Backup Server, and an off-site copy of the PBS datastore in cloud storag
 | Job | Schedule | Settings |
 |---|---|---|
 | Prune | Daily at 05:30 | Keep 14 daily, 8 weekly and 6 monthly snapshots |
-| Garbage collection | Saturdays at 04:00 | Reclaim unused chunks |
+| Garbage collection | Daily at 06:00 (since 2026-12-19; was Saturdays at 04:00) | Reclaim unused chunks |
 | Verify | Sundays at 06:00 | Ignore already verified snapshots and re-verify after 30 days |
 
 Prune removes snapshot metadata. Garbage collection frees the space occupied by unused chunks once they pass the
 default 24 h 5 min access-time (`atime`) grace period. An active backup writer can require an older cutoff.
+The daily run starts after the prune, but because of the grace period the space usually comes back in a later run.
 [PBS maintenance tasks](https://pbs.proxmox.com/docs/maintenance.html#garbage-collection)
 
 ### Moving PBS to a bigger disk
 
-Same method as a node boot disk ([proxmox-cluster.md](proxmox-cluster.md#swapping-the-boot-disk-without-a-reinstall)):
+This is the first move, from a small SATA SSD to a bigger one. Same method as a node boot disk
+([proxmox-cluster.md](proxmox-cluster.md#swapping-the-boot-disk-without-a-reinstall)):
 the new SSD on a USB adapter, copy the GPT, full-size partition 3, `zpool attach`, `proxmox-boot-tool format/init`, then
 swap it into the SATA bay (2026-11-11; 70 GB resilvered in 10 minutes, 0 errors). Check for running PBS tasks before
 powering off.
